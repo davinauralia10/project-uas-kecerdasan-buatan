@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Pakar Diagnosis Gangguan Komputer</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --ink:#1f2937; --muted:#6b7280; --brand:#1d4ed8; --line:#e5e7eb; --ok:#047857; --bad:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+  header { background:var(--brand); color:#fff; padding:22px 16px; }
+  header h1 { margin:0 0 4px; font-size:1.4rem; }
+  header p { margin:0; opacity:.9; font-size:.95rem; }
+  main { max-width:900px; margin:20px auto; padding:0 16px 40px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:18px; }
+  h2 { margin:0 0 10px; font-size:1.1rem; }
+  ol, ul { margin:6px 0 0 18px; padding:0; }
+  .gejala { display:grid; grid-template-columns: 1fr 190px; gap:8px 14px; align-items:center; padding:7px 0; border-bottom:1px solid var(--line); }
+  .gejala:last-of-type { border-bottom:none; }
+  .gejala label { font-size:.95rem; }
+  select { width:100%; padding:7px; border:1px solid #cbd5e1; border-radius:6px; font-size:.92rem; }
+  .btns { margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; }
+  button, .btn { padding:10px 18px; border:none; border-radius:8px; font-size:.95rem; cursor:pointer; text-decoration:none; display:inline-block; }
+  .primary { background:var(--brand); color:#fff; }
+  .ghost { background:#e5e7eb; color:var(--ink); }
+  .error { background:#fef2f2; border:1px solid #fecaca; color:var(--bad); border-radius:8px; padding:10px 14px; margin-bottom:14px; }
+  .hasil { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+  .hasil.utama { border-color:var(--ok); background:#ecfdf5; }
+  .bar { height:10px; background:#e5e7eb; border-radius:6px; overflow:hidden; margin:6px 0; }
+  .bar span { display:block; height:100%; background:var(--brand); }
+  .utama .bar span { background:var(--ok); }
+  .muted { color:var(--muted); font-size:.88rem; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f3f4f6; }
+  details { margin-top:8px; }
+  summary { cursor:pointer; font-weight:600; }
+  pre { white-space:pre-wrap; font-size:.82rem; background:#f3f4f6; padding:10px; border-radius:8px; margin:6px 0; }
+  @media (max-width:640px){ .gejala { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sistem Pakar Diagnosis Gangguan Komputer</h1>
+  <p>Forward Chaining + Certainty Factor &middot; Prototipe akademik UAS Kecerdasan Buatan</p>
+</header>
+<main>
+
+<section id="beranda">
+  <h2>Petunjuk Penggunaan</h2>
+  <p class="muted">Aplikasi ini membantu menduga penyebab gangguan pada komputer berdasarkan gejala yang Anda amati.</p>
+  <ol>
+    <li>Untuk setiap gejala, pilih seberapa yakin Anda mengalaminya (Tidak sampai Pasti).</li>
+    <li>Tekan <b>Diagnosis</b>. Sistem menjalankan forward chaining dan menghitung CF.</li>
+    <li>Baca peringkat diagnosis, solusi, aturan yang aktif, dan langkah inferensinya.</li>
+    <li>Tekan <b>Ulangi / Reset</b> untuk mencoba skenario lain.</li>
+  </ol>
+  <p class="muted">Catatan: hasil hanya dugaan awal dan bukan pengganti pemeriksaan teknisi.</p>
+</section>
+
+<section>
+  <h2>Form Konsultasi</h2>
+  {% if error %}
+  <div class="error"><b>Masukan belum valid:</b>
+    <ul>{% for e in error %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <form method="post" action="/diagnosis">
+    {% for kode, teks in gejala.items() %}
+    <div class="gejala">
+      <label for="{{ kode }}">{{ kode }} &ndash; {{ teks }}</label>
+      <select id="{{ kode }}" name="{{ kode }}">
+        {% for v, lbl in pilihan_cf.items() %}
+        <option value="{{ v }}" {% if nilai.get(kode, '0')|float == v %}selected{% endif %}>{{ lbl }} ({{ v }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+    <div class="btns">
+      <button class="primary" type="submit">Diagnosis</button>
+      <a class="btn ghost" href="/">Ulangi / Reset</a>
+    </div>
+  </form>
+</section>
+
+{% if hasil %}
+<section id="hasil">
+  <h2>Hasil Diagnosis</h2>
+  {% if kesimpulan_ada %}
+    {% for h in hasil.hasil %}
+    <div class="hasil {% if loop.first %}utama{% endif %}">
+      <b>{{ loop.index }}. {{ h.nama }}</b> &mdash; {{ h.persen }}% ({{ h.label }})
+      <div class="bar"><span style="width: {{ h.persen }}%"></span></div>
+      <div class="muted"><b>Saran:</b> {{ h.solusi }}</div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p>Gejala yang dipilih belum cukup untuk menyimpulkan penyebab. Tambahkan gejala lain
+       yang Anda amati, atau periksa ke teknisi.</p>
+  {% endif %}
+
+  <details open>
+    <summary>Aturan yang aktif ({{ hasil.aturan_aktif|length }})</summary>
+    {% if hasil.aturan_aktif %}
+    <table>
+      <tr><th>Aturan</th><th>JIKA (semua premis)</th><th>MAKA</th><th>CF pakar</th></tr>
+      {% for r in hasil.aturan_aktif %}
+      <tr><td>{{ r.id }}</td><td>{{ r.premis|join(' DAN ') }}</td><td>{{ r.konsekuen }}</td><td>{{ '%.2f'|format(r.cf_pakar) }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="muted">Tidak ada aturan yang aktif.</p>{% endif %}
+  </details>
+
+  <details>
+    <summary>Langkah inferensi (jejak penalaran)</summary>
+    {% if hasil.langkah %}<pre>{% for l in hasil.langkah %}{{ l }}
+{% endfor %}</pre>{% endif %}
+  </details>
+</section>
+{% endif %}
+
+</main>
+</body>
+</html>
