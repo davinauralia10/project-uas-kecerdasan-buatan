@@ -2,13 +2,12 @@
 
 Proyek UAS **Kecerdasan Buatan** · Fakultas Ilmu Komputer, Universitas Pamulang · Kategori **A. Sistem Pakar Cerdas**
 
-| | |
+| Identitas | Keterangan |
 |---|---|
-| Nama | [NAMA LENGKAP] |
-| NIM | [NIM] |
-| Kelas | [KELAS] |
-| Dosen pengampu | [NAMA DOSEN] |
-| Video demo | [TAUTAN VIDEO YOUTUBE] |
+| Nama | DAVINA AURALIA FAHTUR SALSABIL |
+| NIM | 241011403320 |
+| Kelas | 05TPLP013/V.410 |
+| Dosen pengampu | HARDIANSYAH S.Kom., M.M., M.Kom |
 
 ## Deskripsi
 
@@ -149,7 +148,7 @@ Catatan: skenario disusun oleh pengembang, sehingga hasil ini menunjukkan konsis
 
 ## Pengungkapan penggunaan AI generatif
 
-Alat: Claude (Anthropic). Tujuan: membantu merancang basis pengetahuan awal, kerangka kode dan antarmuka, serta draf laporan. Seluruh keluaran telah diperiksa dan diuji oleh pemilik proyek. *(Sesuaikan dengan penggunaan Anda yang sebenarnya.)*
+Alat: Claude (Anthropic). Tujuan: membantu merancang dan memperbaiki kode program, menyusun serta merapikan dokumentasi proyek, dan membantu mengatasi kendala selama pengembangan. Seluruh keluaran telah diperiksa dan diuji oleh pemilik proyek.
 
 ## Referensi
 
